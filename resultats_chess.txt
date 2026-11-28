@@ -1,0 +1,188 @@
+======================================================================
+2a) Reward -1 / 100 (deterministic) {'alpha': 0.1, 'gamma': 0.9, 'epsilon': 0.2}
+======================================================================
+
+--- First Q-table (episode 1) ---
+(168 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->d2   Q=    0.00 | K e1->d2=0.00 ; K e1->e2=0.00 ; K e1->f2=0.00
+  WK d2 WR a1 BK e8 | best: K d2->c3   Q=    0.00 | K d2->c3=0.00 ; K d2->d3=0.00 ; K d2->e3=0.00
+  WK d2 WR b1 BK e8 | best: K d2->c3   Q=    0.00 | K d2->c3=0.00 ; K d2->d3=0.00 ; K d2->e3=0.00
+  WK d2 WR b8 BK e8 | best: K d2->c3   Q=    0.00 | K d2->c3=0.00 ; K d2->d3=0.00 ; K d2->e3=0.00
+  WK d3 WR b8 BK e8 | best: K d3->c4   Q=    0.00 | K d3->c4=0.00 ; K d3->d4=0.00 ; K d3->e4=0.00
+  WK e4 WR b8 BK e8 | best: K e4->d5   Q=    0.00 | K e4->d5=0.00 ; K e4->e5=0.00 ; K e4->f5=0.00
+  WK f5 WR b8 BK e8 | best: K f5->e6   Q=   10.00 | K f5->e6=10.00 ; K f5->f6=0.00 ; K f5->g6=0.00
+
+--- Intermediate Q-table 1 (episode 11500) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->d2   Q=   48.46 | K e1->d2=48.46 ; R a1->b1=48.46 ; R a1->a8=48.46
+  WK d2 WR a1 BK e8 | best: R a1->b1   Q=   54.95 | R a1->b1=54.95 ; R a1->a8=54.95 ; R a1->f1=48.46
+  WK d2 WR b1 BK e8 | best: R b1->b8   Q=   62.17 | R b1->b8=62.17 ; K d2->e3=54.95 ; R b1->b6=54.95
+  WK d2 WR b8 BK e8 | best: K d2->e3   Q=   70.19 | K d2->e3=70.19 ; K d2->d3=70.19 ; K d2->c3=62.17
+  WK d3 WR b8 BK e8 | best: K d3->e4   Q=   79.10 | K d3->e4=79.10 ; K d3->c3=47.32 ; K d3->d2=45.04
+  WK e4 WR b8 BK e8 | best: K e4->f5   Q=   89.00 | K e4->f5=89.00 ; K e4->e5=79.10 ; K e4->f4=70.19
+  WK f5 WR b8 BK e8 | best: K f5->e6   Q=  100.00 | K f5->e6=100.00 ; K f5->f6=89.00 ; R b8->c8=89.00
+
+--- Intermediate Q-table 2 (episode 23100) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->d2   Q=   48.46 | K e1->d2=48.46 ; R a1->b1=48.46 ; R a1->a8=48.46
+  WK d2 WR a1 BK e8 | best: R a1->b1   Q=   54.95 | R a1->b1=54.95 ; R a1->a8=54.95 ; R a1->f1=48.46
+  WK d2 WR b1 BK e8 | best: R b1->b8   Q=   62.17 | R b1->b8=62.17 ; K d2->e3=54.95 ; R b1->b5=54.95
+  WK d2 WR b8 BK e8 | best: K d2->e3   Q=   70.19 | K d2->e3=70.19 ; K d2->d3=70.19 ; K d2->e2=62.17
+  WK d3 WR b8 BK e8 | best: K d3->e4   Q=   79.10 | K d3->e4=79.10 ; K d3->c3=57.51 ; K d3->d4=56.64
+  WK e4 WR b8 BK e8 | best: K e4->f5   Q=   89.00 | K e4->f5=89.00 ; K e4->e5=79.10 ; K e4->e3=70.19
+  WK f5 WR b8 BK e8 | best: K f5->e6   Q=  100.00 | K f5->e6=100.00 ; K f5->f6=89.00 ; R b8->c8=89.00
+
+--- Final Q-table (episode 34610) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->d2   Q=   48.46 | K e1->d2=48.46 ; R a1->a8=48.46 ; R a1->b1=48.46
+  WK d2 WR a1 BK e8 | best: R a1->b1   Q=   54.95 | R a1->b1=54.95 ; R a1->a8=54.95 ; R a1->f1=48.46
+  WK d2 WR b1 BK e8 | best: R b1->b8   Q=   62.17 | R b1->b8=62.17 ; K d2->e3=54.95 ; R b1->b5=54.95
+  WK d2 WR b8 BK e8 | best: K d2->d3   Q=   70.19 | K d2->d3=70.19 ; K d2->e3=70.19 ; K d2->c3=62.17
+  WK d3 WR b8 BK e8 | best: K d3->e4   Q=   79.10 | K d3->e4=79.10 ; K d3->e3=69.04 ; R b8->b7=62.06
+  WK e4 WR b8 BK e8 | best: K e4->f5   Q=   89.00 | K e4->f5=89.00 ; K e4->e5=79.10 ; R b8->c8=79.00
+  WK f5 WR b8 BK e8 | best: K f5->e6   Q=  100.00 | K f5->e6=100.00 ; K f5->f6=89.00 ; R b8->c8=89.00
+
+Learned path: [('e1', 'a1', 'e8'), ('d2', 'a1', 'e8'), ('d2', 'b1', 'e8'), ('d2', 'b8', 'e8'), ('d3', 'b8', 'e8'), ('e4', 'b8', 'e8'), ('f5', 'b8', 'e8'), ('e6', 'b8', 'e8')]
+Actions: ['K e1->d2', 'R a1->b1', 'R b1->b8', 'K d2->d3', 'K d3->e4', 'K e4->f5', 'K f5->e6']
+Moves to checkmate: 7 | checkmate reached: True
+Episodes run: 34610
+Greedy policy stable (checked every 100 episodes) since episode 300
+Converged at episode 34610
+======================================================================
+2b) Heuristic reward (deterministic) {'alpha': 0.1, 'gamma': 0.9, 'epsilon': 0.2}
+======================================================================
+
+--- First Q-table (episode 1) ---
+(262 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->d2   Q=    0.00 | K e1->d2=0.00 ; K e1->e2=0.00 ; K e1->f2=0.00
+  WK e1 WR a8 BK e8 | best: K e1->d2   Q=    0.00 | K e1->d2=0.00 ; K e1->e2=0.00 ; K e1->f2=0.00
+  WK d2 WR a8 BK e8 | best: K d2->c3   Q=    0.00 | K d2->c3=0.00 ; K d2->d3=0.00 ; K d2->e3=0.00
+  WK e3 WR a8 BK e8 | best: K e3->d4   Q=    0.00 | K e3->d4=0.00 ; K e3->e4=0.00 ; K e3->f4=0.00
+  WK f4 WR a8 BK e8 | best: K f4->e5   Q=    0.00 | K f4->e5=0.00 ; K f4->f5=0.00 ; K f4->g5=0.00
+  WK e5 WR a8 BK e8 | best: K e5->d6   Q=    0.00 | K e5->d6=0.00 ; K e5->e6=0.00 ; K e5->f6=0.00
+
+--- Intermediate Q-table 1 (episode 5300) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: R a1->a8   Q=   45.90 | R a1->a8=45.90 ; K e1->d2=45.31 ; K e1->f2=43.85
+  WK e1 WR a8 BK e8 | best: K e1->d2   Q=   56.56 | K e1->d2=56.56 ; K e1->e2=56.32 ; K e1->f2=55.34
+  WK d2 WR a8 BK e8 | best: K d2->e3   Q=   67.29 | K d2->e3=67.29 ; K d2->d3=57.92 ; K d2->c3=57.16
+  WK e3 WR a8 BK e8 | best: K e3->f4   Q=   78.10 | K e3->f4=78.10 ; R a8->c8=66.99 ; K e3->d4=65.64
+  WK f4 WR a8 BK e8 | best: K f4->e5   Q=   89.00 | K f4->e5=89.00 ; R a8->c8=78.10 ; K f4->f5=68.78
+  WK e5 WR a8 BK e8 | best: K e5->e6   Q=  100.00 | K e5->e6=100.00 ; K e5->d6=74.16 ; R a8->c8=72.76
+
+--- Intermediate Q-table 2 (episode 10600) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: R a1->a8   Q=   45.90 | R a1->a8=45.90 ; K e1->d2=45.90 ; K e1->f2=45.90
+  WK e1 WR a8 BK e8 | best: K e1->d2   Q=   56.56 | K e1->d2=56.56 ; K e1->e2=56.56 ; K e1->f2=56.56
+  WK d2 WR a8 BK e8 | best: K d2->e3   Q=   67.29 | K d2->e3=67.29 ; K d2->d3=58.46 ; K d2->c3=58.45
+  WK e3 WR a8 BK e8 | best: K e3->f4   Q=   78.10 | K e3->f4=78.10 ; K e3->d4=68.29 ; R a8->c8=67.29
+  WK f4 WR a8 BK e8 | best: K f4->e5   Q=   89.00 | K f4->e5=89.00 ; R a8->c8=78.10 ; K f4->f5=69.29
+  WK e5 WR a8 BK e8 | best: K e5->e6   Q=  100.00 | K e5->e6=100.00 ; K e5->d6=88.88 ; K e5->d5=88.75
+
+--- Final Q-table (episode 15951) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: R a1->a8   Q=   45.90 | R a1->a8=45.90 ; K e1->d2=45.90 ; K e1->f2=45.90
+  WK e1 WR a8 BK e8 | best: K e1->d2   Q=   56.56 | K e1->d2=56.56 ; K e1->e2=56.56 ; K e1->f2=56.56
+  WK d2 WR a8 BK e8 | best: K d2->e3   Q=   67.29 | K d2->e3=67.29 ; K d2->d3=58.46 ; K d2->c3=58.46
+  WK e3 WR a8 BK e8 | best: K e3->f4   Q=   78.10 | K e3->f4=78.10 ; K e3->d4=68.29 ; R a8->c8=67.29
+  WK f4 WR a8 BK e8 | best: K f4->e5   Q=   89.00 | K f4->e5=89.00 ; R a8->c8=78.10 ; K f4->f5=69.29
+  WK e5 WR a8 BK e8 | best: K e5->e6   Q=  100.00 | K e5->e6=100.00 ; K e5->d6=89.00 ; K e5->d5=89.00
+
+Learned path: [('e1', 'a1', 'e8'), ('e1', 'a8', 'e8'), ('d2', 'a8', 'e8'), ('e3', 'a8', 'e8'), ('f4', 'a8', 'e8'), ('e5', 'a8', 'e8'), ('e6', 'a8', 'e8')]
+Actions: ['R a1->a8', 'K e1->d2', 'K d2->e3', 'K e3->f4', 'K f4->e5', 'K e5->e6']
+Moves to checkmate: 6 | checkmate reached: True
+Episodes run: 15951
+Greedy policy stable (checked every 100 episodes) since episode 3300
+Converged at episode 15951
+======================================================================
+2c) Drunken sailor, reward -1 / 100 {'p_intended': 0.99, 'alpha': 0.1, 'gamma': 0.9, 'epsilon': 0.2}
+======================================================================
+
+--- First Q-table (episode 1) ---
+(261 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->d2   Q=    0.00 | K e1->d2=0.00 ; K e1->e2=0.00 ; K e1->d1=0.00
+  WK f2 WR a1 BK e8 | best: K f2->e3   Q=    0.00 | K f2->e3=0.00 ; K f2->f3=0.00 ; K f2->g3=0.00
+  WK e3 WR a1 BK e8 | best: K e3->d4   Q=    0.00 | K e3->d4=0.00 ; K e3->e4=0.00 ; K e3->f4=0.00
+  WK e4 WR a1 BK e8 | best: K e4->d5   Q=    0.00 | K e4->d5=0.00 ; K e4->e5=0.00 ; K e4->f5=0.00
+  WK e4 WR a8 BK e8 | best: K e4->d5   Q=    0.00 | K e4->d5=0.00 ; K e4->e5=0.00 ; K e4->f5=0.00
+  WK f5 WR a8 BK e8 | best: K f5->e6   Q=    0.00 | K f5->e6=0.00 ; K f5->f6=0.00 ; K f5->g6=0.00
+
+--- Intermediate Q-table 1 (episode 20000) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: R a1->a6   Q=   47.54 | R a1->a6=47.54 ; K e1->e2=47.34 ; R a1->a7=41.91
+  WK f2 WR a1 BK e8 | best: K f2->e1   Q=   41.95 | K f2->e1=41.95 ; K f2->e3=32.27 ; K f2->f1=31.28
+  WK e3 WR a1 BK e8 | best: K e3->e2   Q=   47.61 | K e3->e2=47.61 ; R a1->a6=44.03 ; K e3->e4=43.83
+  WK e4 WR a1 BK e8 | best: K e4->d5   Q=   69.57 | K e4->d5=69.57 ; R a1->a5=22.47 ; K e4->e5=19.94
+  WK e4 WR a8 BK e8 | best: K e4->e5   Q=   87.46 | K e4->e5=87.46 ; K e4->f5=86.33 ; K e4->d5=84.39
+  WK f5 WR a8 BK e8 | best: K f5->e6   Q=   99.98 | K f5->e6=99.98 ; K f5->e5=80.73 ; K f5->f4=74.63
+
+--- Intermediate Q-table 2 (episode 40000) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->e2   Q=   54.38 | K e1->e2=54.38 ; K e1->f2=47.83 ; R a1->a6=47.61
+  WK f2 WR a1 BK e8 | best: K f2->e2   Q=   54.38 | K f2->e2=54.38 ; K f2->e3=48.14 ; K f2->e1=46.77
+  WK e3 WR a1 BK e8 | best: K e3->e4   Q=   69.80 | K e3->e4=69.80 ; K e3->f4=61.85 ; R a1->a6=61.71
+  WK e4 WR a1 BK e8 | best: K e4->d5   Q=   78.85 | K e4->d5=78.85 ; R a1->a8=76.18 ; K e4->e5=70.10
+  WK e4 WR a8 BK e8 | best: K e4->f5   Q=   88.86 | K e4->f5=88.86 ; K e4->d5=86.40 ; K e4->e5=85.57
+  WK f5 WR a8 BK e8 | best: K f5->e6   Q=   99.96 | K f5->e6=99.96 ; K f5->e5=88.31 ; R a8->c8=84.23
+
+--- Final Q-table (episode 60000) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->f2   Q=   54.59 | K e1->f2=54.59 ; K e1->d2=52.98 ; K e1->e2=52.46
+  WK f2 WR a1 BK e8 | best: K f2->e3   Q=   61.77 | K f2->e3=61.77 ; R a1->a6=53.80 ; K f2->e2=53.70
+  WK e3 WR a1 BK e8 | best: K e3->e4   Q=   69.85 | K e3->e4=69.85 ; R a1->a8=67.96 ; R a1->a5=61.65
+  WK e4 WR a1 BK e8 | best: R a1->a8   Q=   78.98 | R a1->a8=78.98 ; K e4->d5=76.76 ; R a1->a6=69.91
+  WK e4 WR a8 BK e8 | best: K e4->f5   Q=   89.00 | K e4->f5=89.00 ; K e4->d5=87.36 ; K e4->e5=87.16
+  WK f5 WR a8 BK e8 | best: K f5->e6   Q=  100.00 | K f5->e6=100.00 ; K f5->e5=88.94 ; R a8->c8=88.58
+
+Learned path: [('e1', 'a1', 'e8'), ('f2', 'a1', 'e8'), ('e3', 'a1', 'e8'), ('e4', 'a1', 'e8'), ('e4', 'a8', 'e8'), ('f5', 'a8', 'e8'), ('e6', 'a8', 'e8')]
+Actions: ['K e1->f2', 'K f2->e3', 'K e3->e4', 'R a1->a8', 'K e4->f5', 'K f5->e6']
+Moves to checkmate: 6 | checkmate reached: True
+Episodes run: 60000
+Greedy policy stable (checked every 100 episodes) since episode 24800
+Did NOT converge within the maximum number of episodes
+======================================================================
+2c) Drunken sailor, heuristic reward {'p_intended': 0.99, 'alpha': 0.1, 'gamma': 0.9, 'epsilon': 0.2}
+======================================================================
+
+--- First Q-table (episode 1) ---
+(84 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->d2   Q=    0.00 | K e1->d2=0.00 ; K e1->e2=0.00 ; K e1->f2=0.00
+  WK d2 WR a1 BK e8 | best: K d2->c3   Q=    0.00 | K d2->c3=0.00 ; K d2->d3=0.00 ; K d2->e3=0.00
+  WK e3 WR a1 BK e8 | best: K e3->d4   Q=    0.00 | K e3->d4=0.00 ; K e3->e4=0.00 ; K e3->f4=0.00
+  WK e3 WR a8 BK e8 | best: K e3->d4   Q=    0.00 | K e3->d4=0.00 ; K e3->e4=0.00 ; K e3->f4=0.00
+  WK d4 WR a8 BK e8 | best: K d4->c5   Q=    0.00 | K d4->c5=0.00 ; K d4->d5=0.00 ; K d4->e5=0.00
+  WK d5 WR a8 BK e8 | best: K d5->c6   Q=    0.00 | K d5->c6=0.00 ; K d5->d6=0.00 ; K d5->e6=0.00
+
+--- Intermediate Q-table 1 (episode 20000) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->f2   Q=   44.91 | K e1->f2=44.91 ; R a1->a8=43.29 ; K e1->d2=42.97
+  WK d2 WR a1 BK e8 | best: K d2->c3   Q=   56.00 | K d2->c3=56.00 ; K d2->d3=54.41 ; K d2->e3=54.17
+  WK e3 WR a1 BK e8 | best: R a1->a8   Q=   66.18 | R a1->a8=66.18 ; R a1->h1=55.82 ; K e3->d3=55.79
+  WK e3 WR a8 BK e8 | best: K e3->d4   Q=   76.81 | K e3->d4=76.81 ; K e3->e4=75.34 ; K e3->f4=67.79
+  WK d4 WR a8 BK e8 | best: K d4->d5   Q=   87.44 | K d4->d5=87.44 ; K d4->e5=85.43 ; R a8->c8=77.87
+  WK d5 WR a8 BK e8 | best: K d5->e6   Q=  100.00 | K d5->e6=100.00 ; K d5->e5=88.77 ; R a8->c8=88.64
+
+--- Intermediate Q-table 2 (episode 40000) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->e2   Q=   45.76 | K e1->e2=45.76 ; K e1->f2=44.47 ; K e1->d2=43.94
+  WK d2 WR a1 BK e8 | best: R a1->a8   Q=   55.83 | R a1->a8=55.83 ; K d2->e3=54.21 ; K d2->d3=53.99
+  WK e3 WR a1 BK e8 | best: R a1->a8   Q=   66.72 | R a1->a8=66.72 ; K e3->e4=56.51 ; R a1->a3=56.09
+  WK e3 WR a8 BK e8 | best: K e3->e4   Q=   77.67 | K e3->e4=77.67 ; K e3->d4=75.43 ; K e3->f4=68.08
+  WK d4 WR a8 BK e8 | best: K d4->d5   Q=   88.99 | K d4->d5=88.99 ; K d4->e5=85.47 ; K d4->c5=77.88
+  WK d5 WR a8 BK e8 | best: K d5->e6   Q=  100.00 | K d5->e6=100.00 ; R a8->b8=88.81 ; R a8->c8=88.80
+
+--- Final Q-table (episode 60000) ---
+(3591 states visited so far. Q-values of the states of the final greedy path)
+  WK e1 WR a1 BK e8 | best: K e1->d2   Q=   44.69 | K e1->d2=44.69 ; R a1->a8=44.43 ; K e1->f2=44.03
+  WK d2 WR a1 BK e8 | best: K d2->e3   Q=   55.32 | K d2->e3=55.32 ; K d2->d3=54.59 ; K d2->c3=54.31
+  WK e3 WR a1 BK e8 | best: R a1->a8   Q=   66.09 | R a1->a8=66.09 ; K e3->e4=57.25 ; R a1->a4=56.07
+  WK e3 WR a8 BK e8 | best: K e3->d4   Q=   77.38 | K e3->d4=77.38 ; K e3->e4=75.07 ; K e3->f4=67.69
+  WK d4 WR a8 BK e8 | best: K d4->d5   Q=   88.99 | K d4->d5=88.99 ; K d4->e5=86.32 ; K d4->c5=77.89
+  WK d5 WR a8 BK e8 | best: K d5->e6   Q=  100.00 | K d5->e6=100.00 ; R a8->b8=88.91 ; R a8->c8=88.90
+
+Learned path: [('e1', 'a1', 'e8'), ('d2', 'a1', 'e8'), ('e3', 'a1', 'e8'), ('e3', 'a8', 'e8'), ('d4', 'a8', 'e8'), ('d5', 'a8', 'e8'), ('e6', 'a8', 'e8')]
+Actions: ['K e1->d2', 'K d2->e3', 'R a1->a8', 'K e3->d4', 'K d4->d5', 'K d5->e6']
+Moves to checkmate: 6 | checkmate reached: True
+Episodes run: 60000
+Greedy policy stable (checked every 100 episodes) since episode 2500
+Did NOT converge within the maximum number of episodes
