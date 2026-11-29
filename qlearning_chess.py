@@ -9,106 +9,61 @@ Autores: Lidia i Maria
 """
 import random
 import numpy as np
+import aichess
 
-SIZE = 8
-START = ((7, 4), (7, 0), (0, 4))  # white king e1, white rook a1, black king e8
-DIRS8 = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
-DIRS4 = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-N_ACTIONS = 8 + 4 * 7
-FILES = "abcdefgh"
+BK = [0, 4, 12]          # black king (does not move)
+ai = None                # P1 simulator
+START = None             # initial state
+saved_successors = {}               # state -> list of successors (so they are not recalculated every time)
 
 
+# Sets up the P1 board. First configuration: white king (7,4), white rook (7,0), black king (0,4).
+def init_board(king=(7, 4), rook=(7, 0)):
+    global ai, START, saved_successors
+    TA = np.zeros((8, 8))
+    TA[rook] = 2
+    TA[king] = 6
+    TA[BK[0]][BK[1]] = 12
+    ai = aichess.Aichess(TA, True)
+    START = to_tuple(ai.chess.board.currentStateW)
+    saved_successors = {}
+
+# ---STATES AND ACTIONS (with the P1 simulator)---
+
+
+def to_tuple(estat):
+    """List of lists -> sorted tuple: it can be used as a key of the Q-table."""
+    return tuple(sorted(tuple(p) for p in estat))
+
+# returns list of states reachable from s.
+def successors(s):
+    if s not in saved_successors:
+        estat = [list(p) for p in s] # list of lists, to be used with the simulator
+        ai.newBoardSim(estat + [BK]) # the simulator board needs to reflect state s
+        #list of next states (each one is a list of 3 pieces, each piece is a list of 3 numbers:r,c,piece)
+        nous = ai.getListNextStatesW(estat)
+        #in the simulator of the p1, the black king can be captured, but we don't want that to be counted as a possible move
+        # the first element of each successor is the piece that has moved; it cannot go to the black king
+        saved_successors[s] = [to_tuple(n) for n in nous if n[0][:2] != BK[:2]]
+    return saved_successors[s]
+
+
+# uses the checkmate function of P1 (it needs the state as a list of lists)
+def is_checkmate(s):
+    return ai.isCheckMate([list(p) for p in s])
+
+
+#--to make the output easier to understand--
+# 1.Converts a position into a (row, column) format.
 def sq(p):
-    return f"{FILES[p[1]]}{SIZE - p[0]}"
+    return f"({p[0]}, {p[1]})"
 
-
-def inside(p):
-    return 0 <= p[0] < SIZE and 0 <= p[1] < SIZE
-
-
-def adjacent(a, b):
-    return max(abs(a[0] - b[0]), abs(a[1] - b[1])) <= 1
-
-
-def action_name(a, state):
-    if a < 8:
-        d = DIRS8[a]
-        k = state[0]
-        return f"K {sq(k)}->{sq((k[0] + d[0], k[1] + d[1]))}"
-    d = DIRS4[(a - 8) // 7]
-    n = (a - 8) % 7 + 1
-    r = state[1]
-    return f"R {sq(r)}->{sq((r[0] + d[0] * n, r[1] + d[1] * n))}"
-
-
-# ---CHESS RULES---
-
-# squares attacked by the rook (sliding, blocked by other pieces)
-def rook_attacks(rook, blockers):
-    res = set()
-    for d in DIRS4:
-        p = (rook[0] + d[0], rook[1] + d[1])
-        while inside(p):
-            res.add(p)
-            if p in blockers:
-                break
-            p = (p[0] + d[0], p[1] + d[1])
-    return res
-
-
-# is the black king in check?
-def in_check(state):
-    wk, wr, bk = state
-    return bk in rook_attacks(wr, {wk})
-
-
-# legal moves of the black king (used only to detect checkmate / stalemate)
-def black_has_moves(state):
-    wk, wr, bk = state
-    for d in DIRS8:
-        t = (bk[0] + d[0], bk[1] + d[1])
-        if not inside(t) or adjacent(t, wk) or t == wk:
-            continue
-        if t == wr:  # capture the rook, only if it is not protected by the white king
-            if not adjacent(wr, wk):
-                return True
-            continue
-        # the rook attacks t (the black king itself does not block the line once it moves)
-        if t in rook_attacks(wr, {wk}):
-            continue
-        return True
-    return False
-
-
-def is_checkmate(state):
-    return in_check(state) and not black_has_moves(state)
-
-
-def is_stalemate(state):
-    return not in_check(state) and not black_has_moves(state)
-
-
-# result of the action in the given state (None if illegal)
-def apply_action(state, a):
-    wk, wr, bk = state
-    if a < 8:
-        d = DIRS8[a]
-        t = (wk[0] + d[0], wk[1] + d[1])
-        if not inside(t) or t == wr or adjacent(t, bk):
-            return None
-        return (t, wr, bk)
-    d = DIRS4[(a - 8) // 7]
-    n = (a - 8) % 7 + 1
-    # the rook slides: all the squares in between must be free
-    for i in range(1, n + 1):
-        p = (wr[0] + d[0] * i, wr[1] + d[1] * i)
-        if not inside(p) or p == wk or p == bk:
-            return None
-    return (wk, (wr[0] + d[0] * n, wr[1] + d[1] * n), bk)
-
-
-def legal_actions(state):
-    return [a for a in range(N_ACTIONS) if apply_action(state, a) is not None]
+# 2.Gives a name to each possible movement.
+#so it's in a readable format, example: "White rook: (7, 0) -> (7, 3)"
+def move_name(s, ns):
+    for a, b in zip(s, ns):
+        if a != b:
+            return f"White {'king' if a[2] == 6 else 'rook'}: {sq(a)} -> {sq(b)}"
 
 
 # ---REWARDS---
@@ -117,131 +72,121 @@ def reward_a(state):
     return 100 if is_checkmate(state) else -1
 
 
-# more accurate reward, the heuristic of the A* of P1:
-# h = min over the 5 possible checkmate positions (black king at e8; rook on a8, b8, c8, g8 or h8; white king at e6)
-# of (king Chebyshev distance + rook distance: 0 if on the target, 1 if same row/column, 2 otherwise).
+#  more accurate reward: the heuristic of the A* of P1 (aichess.h), 
 # reward = -h, 100 at checkmate.
-MATES = [((0, c), (2, 4)) for c in (0, 1, 2, 6, 7)]  # (rook, white king)
-
-
-def heuristic(state):
-    wk, wr, _ = state
-    best = float("inf")
-    for goal_r, goal_k in MATES:
-        h_king = max(abs(wk[0] - goal_k[0]), abs(wk[1] - goal_k[1]))
-        if wr == goal_r:
-            h_rook = 0
-        elif wr[0] == goal_r[0] or wr[1] == goal_r[1]:
-            h_rook = 1
-        else:
-            h_rook = 2
-        best = min(best, h_king + h_rook)
-    return best
-
-
-def reward_b(state):
-    return 100 if is_checkmate(state) else -heuristic(state)
+def reward_b(s):
+    return 100 if is_checkmate(s) else -ai.h([list(p) for p in s])
 
 
 # ---ENVIRONMENT---
 
 # adds stochasticity to the action. For the drunken sailor.
 # With probability 1-p_intended the action is replaced by another legal one chosen at random.
-def step(state, action, reward_fn, p_intended=1.0):
+def step(s, ns, reward_fn, p_intended=1.0):
+    # s = current state, ns = state we want to go to
+    #if the intended move is not taken, choose another legal successor at random (if there is any)
     if random.random() > p_intended:
-        others = [a for a in legal_actions(state) if a != action]
+        others = [x for x in successors(s) if x != ns]
         if others:
-            action = random.choice(others)
-
-    next_state = apply_action(state, action)
-    done = is_checkmate(next_state) or is_stalemate(next_state)  # stalemate = draw, the game ends
-    return next_state, reward_fn(next_state), done
+            ns = random.choice(others)
+    return ns, reward_fn(ns), is_checkmate(ns)
 
 
-# Path followed by the greedy policy (always the best legal action of the Q-table)
-def greedy_action(Q, s):
-    legal = legal_actions(s)
-    q = Q.get(s)
-    if q is None:
-        return random.choice(legal)
-    return max(legal, key=lambda a: q[a])
+# Path followed by the greedy policy (always the best successor of the Q-table)
+def greedy_next(Q, s):
+    q = Q.get(s, {})  # Q-values of state s 
+    # successor with the highest Q-value 
+    return max(successors(s), key=lambda x: q.get(x, 0.0))
 
-
+# Starting at START, always take the best move according to Q until checkmate
 def greedy_path(Q, max_steps=30):
     s = START
-    path, acts = [s], []
-    for _ in range(max_steps):
-        a = greedy_action(Q, s)
-        acts.append(action_name(a, s))
-        s = apply_action(s, a)
-        path.append(s)
-        if is_checkmate(s) or is_stalemate(s):
+    path, acts = [s], [] # path = list of states, acts = list of moves in text
+    for _ in range(max_steps): 
+        ns = greedy_next(Q, s)  # best next state according to Q
+        acts.append(move_name(s, ns)) # we write the move (ex: "White rook: (7, 0) -> (0, 0)")
+        s = ns  # we move to the new state
+        path.append(s)  # and add it to the path
+        if is_checkmate(s): # if it is checkmate, the game is over
             break
     return path, acts
+
 
 
 # ----Q LEARNING-----
 
 def q_learning(reward_fn, alpha=0.1, gamma=0.9, epsilon=0.2, p_intended=1.0,
                max_episodes=60000, max_steps=300, stable_needed=20, threshold=0.1,
-               snap_every=100):
+               save_every=100):
 
-    # Q-table as a dictionary: only the visited states are stored (64^3 states would be too many).
+    # Q-table as a dictionary: only the visited states are stored.
     Q = {}
-    snapshots = {}  # episode -> copy of Q (to print the intermediate Q-tables)
-    path_lens = {}  # episode -> number of moves of the greedy path (30 = no checkmate reached)
+    saved_tables = {}  # copy of Q at that episode (to print the Q-tables later)
+    path_lengths = {}  # number of moves of the best path at that episode 
 
-    stable = 0
+    stable = 0 # episodes in a row with small changes (for convergence check)
     converged = False
 
+    # Each episode is one game: we start at the initial state and play until checkmate (or max_steps)
     for ep in range(1, max_episodes + 1):
         s = START
         change = 0.0  # biggest change of any Q-value during the episode
 
+        # Each step is one move of the white pieces
         for t in range(max_steps):
-            q = Q.setdefault(s, np.zeros(N_ACTIONS))
-            legal = legal_actions(s)
+            q = Q.setdefault(s, {})   # Q-values of state s (empty the first time we visit it)
+            succ = successors(s)  # list of legal next states
 
-            # epsilon-greedy among the legal actions
+            # 1. Choose the move (epsilon-greedy):
+            # with probability epsilon explore (random move), otherwise take the best move
             if random.random() < epsilon:
-                a = random.choice(legal)
+                a = random.choice(succ) 
             else:
-                best = max(q[a2] for a2 in legal)
-                a = random.choice([a2 for a2 in legal if q[a2] == best])  # random tie-break
+                # best = highest Q-value among the possible moves (non-visited moves have value 0)
+                best = max(q.get(x, 0.0) for x in succ)
+                a = random.choice([x for x in succ if q.get(x, 0.0) == best])  # if tie, pick one at random
 
+            # 2. Do the move: we get the new state ns, the reward r and if the game has finished (checkmate)
             ns, r, done = step(s, a, reward_fn, p_intended)
 
-            # Q-learning update
+            # 3. Update the Q-value with the Q-learning formula:
+            #    Q(s,a) = Q(s,a) + alpha * (r + gamma * max Q(ns, .) - Q(s,a))
             if done:
-                target = r
+                target = r   # checkmate: there is no future, only the reward
             else:
-                qn = Q.get(ns)
-                target = r + gamma * (max(qn[a2] for a2 in legal_actions(ns)) if qn is not None else 0.0)
+                qn = Q.get(ns, {})   # Q-values of the new state (0 if never visited)
+                target = r + gamma * max(qn.get(x, 0.0) for x in successors(ns))
 
-            delta = alpha * (target - q[a])
-            q[a] += delta
-            change = max(change, abs(delta))
+            delta = alpha * (target - q.get(a, 0.0))   # how much the Q-value changes
+            q[a] = q.get(a, 0.0) + delta
+            change = max(change, abs(delta))           # we keep the biggest change of the episode
 
+            # 4. Move to the new state; if it is checkmate the episode is over
             s = ns
             if done:
                 break
 
-        if ep == 1 or ep % snap_every == 0:
-            snapshots[ep] = {k: v.copy() for k, v in Q.items()}
-            path_lens[ep] = len(greedy_path(Q)[1]) if is_checkmate(greedy_path(Q)[0][-1]) else 30
+       # Every save_every episodes we save a copy of the Q-table and the length of the best path 
+        if ep == 1 or ep % save_every == 0:
+            saved_tables[ep] = {k: dict(v) for k, v in Q.items()}   # copy of Q at this moment
+            p, acts = greedy_path(Q)
+            path_lengths[ep] = len(acts) if is_checkmate(p[-1]) else 30
 
-        # CONVERGENCE CHECK (same as in the grid): biggest change < threshold during stable_needed episodes in a row.
+        # CONVERGENCE CHECK (same as in the grid): the biggest change is smaller than threshold
+        # during stable_needed episodes in a row.
         if change < threshold:
             stable += 1
         else:
-            stable = 0
+            stable = 0   # a big change: we start counting again
         if stable >= stable_needed:
             converged = True
             break
 
+    # ep is the number of episodes played
     n = ep
-    snapshots[n] = {k: v.copy() for k, v in Q.items()}
-    return Q, snapshots, n, converged, path_lens
+    saved_tables[n] = {k: dict(v) for k, v in Q.items()} # we also save the final Q-table
+    return Q, saved_tables, n, converged, path_lengths
+
 
 
 #---OUTPUT---
@@ -251,12 +196,13 @@ def print_q(Qs, path, title, file):
     print(f"\n--- {title} ---", file=file)
     print(f"({len(Qs)} states visited so far. Q-values of the states of the final greedy path)", file=file)
     for s in path[:-1]:
-        q = Qs.get(s, np.zeros(N_ACTIONS))
-        legal = legal_actions(s)
-        best = max(legal, key=lambda a: q[a])
-        top = sorted(legal, key=lambda a: -q[a])[:3]
-        print(f"  WK {sq(s[0])} WR {sq(s[1])} BK {sq(s[2])} | best: {action_name(best, s):10} Q={q[best]:8.2f} | " +
-              " ; ".join(f"{action_name(a, s)}={q[a]:.2f}" for a in top), file=file)
+        q = Qs.get(s, {})
+        top = sorted(successors(s), key=lambda x: -q.get(x, 0.0))[:3]
+        best = top[0]
+        wr = next(p for p in s if p[2] == 2)
+        wk = next(p for p in s if p[2] == 6)
+        print(f"  WK {sq(wk)} WR {sq(wr)} BK {sq(BK)} | best: {move_name(s, best)} Q={q.get(best, 0.0):8.2f} | " +
+              " ; ".join(f"{move_name(s, x)}={q.get(x, 0.0):.2f}" for x in top), file=file)
 
 
 def run_experiment(name, reward_fn, file, **params):
@@ -264,27 +210,27 @@ def run_experiment(name, reward_fn, file, **params):
     print(name, params, file=file)
     print("=" * 70, file=file)
 
-    Q, snaps, n, converged, path_lens = q_learning(reward_fn, **params)
+    Q, saved_tables, n, converged, path_lengths = q_learning(reward_fn, **params)
     path, acts = greedy_path(Q)
 
     # Print the first, two intermediate and the final Q-table.
-    eps = sorted(snaps)
+    eps = sorted(saved_tables)
     def closest(target):
         return min(eps, key=lambda e: abs(e - target))
     for label, ep in [("First Q-table", 1),
                       ("Intermediate Q-table 1", closest(n // 3)),
                       ("Intermediate Q-table 2", closest(2 * n // 3)),
                       ("Final Q-table", n)]:
-        print_q(snaps[ep], path, f"{label} (episode {ep})", file)
+        print_q(saved_tables[ep], path, f"{label} (episode {ep})", file)
 
-    print("\nLearned path:", [(sq(a), sq(b), sq(c)) for a, b, c in path], file=file)
+    print("\nLearned path:", path, file=file)
     print("Actions:", acts, file=file)
     print("Moves to checkmate:", len(acts), "| checkmate reached:", is_checkmate(path[-1]), file=file)
     print("Episodes run:", n, file=file)
     # first checked episode from which the greedy path is always the final one (stable policy)
     stable_ep = n
-    for e in sorted(path_lens, reverse=True):
-        if path_lens[e] != len(acts):
+    for e in sorted(path_lengths, reverse=True):
+        if path_lengths[e] != len(acts):
             break
         stable_ep = e
     print("Greedy policy stable (checked every 100 episodes) since episode", stable_ep, file=file)
@@ -295,10 +241,12 @@ def run_experiment(name, reward_fn, file, **params):
     return n, len(acts)
 
 
-# ---MAIN----
+# ----------MAIN----------
 if __name__ == "__main__":
 
-    random.seed(0)
+    init_board() # initialize the board with the first configuration
+    random.seed(0) # so the results don't change every time we run the program
+
     P = dict(alpha=0.1, gamma=0.9, epsilon=0.2)
 
     with open("resultats_chess.txt", "w", encoding="utf-8") as file:

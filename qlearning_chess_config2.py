@@ -7,7 +7,6 @@ import random
 from multiprocessing import Pool
 import qlearning_chess as c
 
-START2 = ((7, 7), (7, 0), (0, 4))  # white king h1, white rook a1, black king e8
 P_INTENDED = 0.99
 MAX_EPISODES = 30000
 SEEDS = [1, 2, 3]
@@ -18,15 +17,15 @@ COMBOS = [(a, g, e) for a in (0.05, 0.1, 0.3) for g in (0.8, 0.9, 0.99) for e in
 
 def run(args):
     (alpha, gamma, eps), seed = args
-    c.START = START2
+    c.init_board(king=(7, 7), rook=(7, 0))   # second configuration: white king (7,7), white rook (7,0)
     random.seed(seed)
-    Q, snaps, n, conv, path_lens = c.q_learning(c.reward_b, alpha=alpha, gamma=gamma, epsilon=eps,
-                                                p_intended=P_INTENDED, max_episodes=MAX_EPISODES, snap_every=100)
+    Q, saved_tables, n, conv, path_lengths = c.q_learning(c.reward_b, alpha=alpha, gamma=gamma, epsilon=eps,
+                                                p_intended=P_INTENDED, max_episodes=MAX_EPISODES, save_every=100)
     final = len(c.greedy_path(Q)[1]) if c.is_checkmate(c.greedy_path(Q)[0][-1]) else 30
     # first checked episode from which the greedy policy gives always the final path length
     stable = n
-    for e in sorted(path_lens, reverse=True):
-        if path_lens[e] != final:
+    for e in sorted(path_lengths, reverse=True):
+        if path_lengths[e] != final:
             break
         stable = e
     return (alpha, gamma, eps), seed, final, stable, n, conv
