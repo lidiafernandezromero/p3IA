@@ -1,7 +1,7 @@
 """
-Practical 3 - Exercici 2f (voluntari): drunken sailor sobre la segona configuració de P1
-(rei blanc a h1 en lloc de e1) i cerca de la millor combinació alpha / gamma / epsilon.
-Autores: Lidia i Maria
+Practical 3 - Exercise 2f (voluntary): drunken sailor on the second P1 configuration
+(white king on (7,7) instead of (7,4)) and search for the best alpha / gamma / epsilon combination.
+Authors: Lidia and Maria
 """
 import random
 from multiprocessing import Pool
@@ -38,8 +38,8 @@ if __name__ == "__main__":
 
     best_len = min(r[2] for r in res)
     with open("resultats_chess_config2.txt", "w", encoding="utf-8") as f:
-        print(f"Second configuration: WK h1, WR a1, BK e8. Drunken sailor p={P_INTENDED}, heuristic reward, "
-              f"max {MAX_EPISODES} episodes, seeds {SEEDS}", file=f)
+        print(f"Second configuration: WK (7,7), WR (7,0), BK (0,4). Drunken sailor p={P_INTENDED}, heuristic reward, "
+        f"max {MAX_EPISODES} episodes, seeds {SEEDS}", file=f)
         print(f"Shortest checkmate found in any run: {best_len} moves\n", file=f)
         print("alpha gamma eps | optimal runs | mean episodes until policy stable (runs reaching optimal) | strict convergence", file=f)
         rows = []

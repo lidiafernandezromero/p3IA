@@ -1,12 +1,12 @@
 """
-Practical 3 - Exercici 2: Q-learning sobre el tauler d'escacs (rei blanc + torre blanca vs rei negre).
-Estat = (rei blanc, torre blanca, rei negre), cada peça com a (fila, columna), fila 0 = fila 8 del tauler.
-Inici: rei blanc a e1, torre blanca a a1, rei negre a e8. Només mouen les blanques.
-Objectiu: escac i mat al rei negre.
-Accions: 0-7 = moure el rei en una de les 8 direccions; 8-35 = moure la torre (4 direccions x 1..7 caselles).
-Les accions il.legals (surten del tauler, caselles ocupades o ateses...) no es poden triar.
+Practical 3 - Exercise 2: Q-learning on the chess board (white king + white rook vs black king).
+Uses the P1 simulator (board.py, piece.py, chess.py, aichess.py) without modifying it.
+State  = white state of P1: ((row, col, 2), (row, col, 6)) -> white rook and white king. The black king (0,4) never moves.
+Action = go to one of the successor states given by aichess.getListNextStatesW (only whites move).
+Goal   = checkmate (aichess.isCheckMate of P1).
 Autores: Lidia i Maria
 """
+
 import random
 import numpy as np
 import aichess
@@ -30,10 +30,9 @@ def init_board(king=(7, 4), rook=(7, 0)):
 
 # ---STATES AND ACTIONS (with the P1 simulator)---
 
-
+# List of lists -> sorted tuple: it can be used as a key of the Q-table.
 def to_tuple(estat):
-    """List of lists -> sorted tuple: it can be used as a key of the Q-table."""
-    return tuple(sorted(tuple(p) for p in estat))
+    return tuple(sorted((tuple(p) for p in estat), key=lambda p: p[2]))   # order by piece type: rook (2) first, king (6) second
 
 # returns list of states reachable from s.
 def successors(s):
